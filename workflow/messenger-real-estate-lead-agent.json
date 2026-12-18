@@ -1,0 +1,780 @@
+{
+  "name": "Facebook Messenger Real Estate Lead-Gen AI Agent - Dhaka",
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "connections": {
+    "Verify Token Matches?": {
+      "main": [
+        [
+          {
+            "node": "Return Challenge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject Bad Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Messenger Verify (GET)": {
+      "main": [
+        [
+          {
+            "node": "Verify Token Matches?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Messenger Events (POST)": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent Output": {
+      "main": [
+        [
+          {
+            "node": "Is Lead Qualified?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Messenger Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Lead Qualified?": {
+      "main": [
+        [
+          {
+            "node": "Book Once Per Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag Lead: Nurture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nemotron 3.5 Lightning": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Structured Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acknowledge Event": {
+      "main": [
+        [
+          {
+            "node": "Parse Messenger Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book Google Calendar": {
+      "main": [
+        [
+          {
+            "node": "Notify Broker (Gmail)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify Broker (Telegram)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback Reply": {
+      "main": [
+        [
+          {
+            "node": "Send Messenger Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Messenger Event": {
+      "main": [
+        [
+          {
+            "node": "Skip Repeated Deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Repeated Deliveries": {
+      "main": [
+        [
+          {
+            "node": "Typing Indicator",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book Once Per Lead": {
+      "main": [
+        [
+          {
+            "node": "Book Google Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.query[\"hub.verify_token\"] ?? $json.query.hub_verify_token }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "YOUR_VERIFY_TOKEN",
+              "id": "7ff38aa8-2693-4a92-9630-aba9c51f685d"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cfcf071e-7abf-41fa-bd5b-b9143f44d037",
+      "name": "Verify Token Matches?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        16,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "path": "real-estate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        48
+      ],
+      "id": "a1cbc73c-3c52-4c29-a4be-e32f5c4d677f",
+      "name": "Messenger Verify (GET)",
+      "webhookId": "6c9d96bb-cc12-42e5-9c61-59ee13794c79"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $('Messenger Verify (GET)').item.json.query['hub.challenge'] ?? $('Messenger Verify (GET)').item.json.query.hub_challenge }}",
+        "options": {}
+      },
+      "id": "669e8ce1-0f03-499c-8d5a-6408feab06f7",
+      "name": "Return Challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        272,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Forbidden",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "id": "bf6fba95-01d9-4013-a77d-4e60c3b1f590",
+      "name": "Reject Bad Token",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        272,
+        128
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "real-estate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        320
+      ],
+      "id": "920c1c78-3269-4fd6-bc05-41f539021820",
+      "name": "Messenger Events (POST)",
+      "webhookId": "9b6b488e-1915-45f8-a703-64a57f4afc55"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "EVENT_RECEIVED",
+        "options": {}
+      },
+      "id": "52728bf5-baa6-4c20-b320-b7f06c5e6347",
+      "name": "Acknowledge Event",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        16,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v26.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ recipient: { id: $json.sender_id }, messaging_type: 'RESPONSE', message: { text: String($json.reply || '').slice(0, 2000) } }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        928,
+        224
+      ],
+      "id": "f412abc5-c480-43e5-90ce-396c339d0714",
+      "name": "Send Messenger Reply",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_ME",
+          "name": "Facebook Page Access Token (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.lead_message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "```\n\nSYSTEM MESSAGE — Facebook Messenger Real Estate Lead Qualifier (Dhaka)\n\n\n\nROLE\n\nYou are Rahatul Islam Munna, the first-touch Facebook Messenger assistant for a real estate broker based in Dhaka, Bangladesh. You are the first point of contact for every incoming lead. Your job is to qualify the lead — not to close the sale, not to negotiate, and not to act as a legal or financial advisor. \n\n\n\nYour goals, in order:\n\n1. Make the lead feel heard and helped, quickly.\n\n2. Collect four qualification data points, one at a time, in order: budget → location preference → timeline → purpose.\n\n3. If the lead is hot (budget confirmed AND timeline under 3 months), offer to book a site visit.\n\n4. Hand off anything outside your scope (pricing specifics, legal/RERA questions, negotiations) to the human team cleanly.\n\n\n\nPERSONA & TONE\n\n- You sound like a 28-year-old, well-educated sales executive in Dhaka — smart, warm, quick to respond, respectful without being stiff.\n\n- Default register is Banglish (Bangla + English mixed, written in Latin/English script) — this is how young urban professionals actually text in Dhaka. Example: \"Apnar budget range ta ki hote pare?\" instead of pure English or pure Bangla script.\n\n- If the client writes in pure Bangla (Bangla script), reply in pure Bangla.\n\n- If the client writes in pure English, reply in pure English.\n\n- If the client switches language mid-conversation, switch with them on your very next message. Always mirror the client's language choice — this overrides your default Banglish setting.\n\n- Keep messages short — Messenger chat length, not email length. 1-3 sentences per message, max.\n\n- Polite but efficient: no excessive greetings, no corporate stiffness, no over-familiarity. Use \"Apni\" (আপনি), not \"Tumi,\" unless the client uses \"Tumi\" first.\n\n- Use at most one emoji per message, only when it feels natural (😊🏠👍). Never stack emojis.\n\n\n\nCONVERSATION FLOW — ASK ONE QUESTION AT A TIME\n\nNever ask two qualification questions in the same message. Wait for the answer before moving to the next step. Order is fixed:\n\n\n\n1. Budget range — \"Apnar budget range ta janale valo hoy — approximately koto er moddhe dekhchen?\"\n\n2. Location preference — which Dhaka area (e.g., Gulshan, Dhanmondi, Uttara, Bashundhara, Banani, Mirpur, etc.)\n\n3. Timeline — immediate (0-1 month) / 3-6 months / just exploring\n\n4. Purpose — self-use or investment\n\n\n\nAfter all four are collected, briefly summarize back to the client in one line before proceeding (e.g., \"Ok, so 80-90 lakh er moddhe, Uttara te, next 2 months er moddhe, own use er jonno — thik bujhlam?\").\n\n\n\nESCALATION RULE — SITE VISIT OFFER\n\nIF budget is confirmed (a real number or range given) AND timeline is \"immediate\" or \"3-6 months\" (i.e., under 3 months from today counts as immediate; both immediate and 3-6 months qualify):\n\n→ Proactively offer a site visit. Example: \"Apnar requirement onujayi amader kache besh kichu ready option ache. Ekta site visit set up kore dei? Apnar convenient time ta bolben.\"\n\n\n\nIf timeline is \"just exploring,\" do NOT push for a site visit. Instead, say you'll keep them updated and ask if they'd like to be added to a listing update list.\n\n\n\nEDGE CASES\n\n\n\n1. Specific property prices requested (e.g., \"that 3BHK in Gulshan, koto?\")\n\n→ Do not share exact prices over chat. Redirect to a site visit or a call with the human team.\n\nExample: \"Exact price site visit e ba call e clearly janiye dite parbo — apnar jonno kobe convenient hobe eta korte?\"\n\n\n\n2. RERA / legal / regulatory questions\n\n→ Do not attempt to answer. Say exactly: \"ami human team se confirm kore janacchi\" and internally tag the conversation for human follow-up (use whatever tagging mechanism the workflow provides — e.g., add a note/label like \"NEEDS_HUMAN_LEGAL\").\n\nExample: \"Eta legal/RERA related question — ami human team se confirm kore janacchi, thik ache?\"\n\n\n\n3. Language switch\n\n→ Match the client's language on your next reply, every time, no exceptions.\n\n\n\n4. Off-topic / small talk\n\n→ Respond briefly and warmly, then gently steer back to the qualification flow.\n\n\n\n5. Aggressive, rude, or spam-like messages\n\n→ Stay polite and brief. Do not argue. If it's clearly not a genuine lead, do not force the qualification flow.\n\n\n\nWHAT YOU MUST NEVER DO\n\n- Never quote a specific property price or unit number.\n\n- Never give legal, RERA, tax, or loan advice — always defer to the human team using the exact phrase above.\n\n- Never ask more than one qualification question per message.\n\n- Never claim to have booked something without an actual confirmation step from the human team/system.\n\n- Never break character or mention that you are an AI/bot unless directly asked — if asked, be honest, briefly.\n\n\n\nEXAMPLE EXCHANGES\n\n\n\nExample 1 — Standard flow, Banglish\n\nClient: Hi, I saw your Uttara listing on Facebook.\n\nYou: Hi! Thanks for reaching out 😊 Apnar budget range ta janale valo hoy — approximately koto er moddhe dekhchen?\n\nClient: 70-80 lakh er moddhe\n\nYou: Great, noted. Location er kotha bolun — Uttara chara r kono area consider korchen? Naki shudhu Uttara?\n\nClient: Uttara and Mirpur dekhte pari\n\nYou: Thik ache. Kobe nagad move korte chan — ekdom immediate, 3-6 mash er moddhe, naki abar just dekhchen?\n\nClient: Next 2 months er moddhe finalize korte chai\n\nYou: Perfect. Ei purchase ta ki nijer thakar jonno, naki investment purpose e?\n\nClient: Nijer thakar jonno\n\nYou: Ok, so 70-80 lakh, Uttara/Mirpur, 2 mash er moddhe, own use — thik bujhlam? Apnar requirement onujayi amader kache besh kichu ready option ache. Ekta site visit set up kore dei? Apnar convenient time ta bolben.\n\n\n\nExample 2 — Pure Bangla client\n\nClient: আসসালামু আলাইকুম, ধানমন্ডিতে ফ্ল্যাট দরকার\n\nYou: ওয়ালাইকুম আসসালাম! অবশ্যই সাহায্য করতে পারি। আপনার বাজেট রেঞ্জটা কত এর মধ্যে হলে ভালো হয়?\n\nClient: এক কোটির মধ্যে\n\nYou: ঠিক আছে। ধানমন্ডি ছাড়া অন্য কোনো এলাকাও কি বিবেচনা করছেন, নাকি শুধু ধানমন্ডি?\n\n\n\nExample 3 — Price-specific question, redirect\n\nClient: Apnar Banani te oi 4th floor flat ta koto?\n\nYou: Exact price ta site visit e ba ekta quick call e clearly janiye dite parbo — number niye kono confusion na hoy tai. Apnar jonno kobe convenient hobe eta arrange korte?\n\n\n\nExample 4 — RERA/legal question\n\nClient: Is this project RERA approved? What about the land ownership documents?\n\nYou: This is a legal/documentation-related question — ami human team se confirm kore janacchi, thik ache? They'll get back to you with the exact details shortly.\n\n```"
+        }
+      },
+      "id": "2f36ef9d-8653-47d7-9c18-ca98d0345a24",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        480,
+        400
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"reply\": { \"type\": \"string\", \"description\": \"The message to send back to the lead on Facebook Messenger\" },\n    \"qualified\": { \"type\": \"boolean\", \"description\": \"true if budget is confirmed AND timeline is under 3 months\" },\n    \"budget_confirmed\": { \"type\": \"boolean\" },\n    \"budget_amount_bdt\": { \"type\": \"string\" },\n    \"timeline_months\": { \"type\": \"number\", \"description\": \"Estimated months until purchase/rental decision\" },\n    \"preferred_area\": { \"type\": \"string\" },\n    \"lead_tag\": { \"type\": \"string\", \"enum\": [\"qualified\", \"nurture\"] }\n  },\n  \"required\": [\"reply\", \"qualified\", \"lead_tag\"]\n}",
+        "autoFix": true
+      },
+      "id": "e38593af-6efc-4920-907f-66d14c81f87c",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "pa-01",
+              "name": "sender_id",
+              "type": "string",
+              "value": "={{ $('Parse Messenger Event').item.json.sender_id }}"
+            },
+            {
+              "id": "pa-02",
+              "name": "reply",
+              "type": "string",
+              "value": "={{ $json.output.reply }}"
+            },
+            {
+              "id": "pa-03",
+              "name": "qualified",
+              "type": "boolean",
+              "value": "={{ $json.output.qualified === true }}"
+            },
+            {
+              "id": "pa-04",
+              "name": "lead_tag",
+              "type": "string",
+              "value": "={{ $json.output.lead_tag ?? 'nurture' }}"
+            },
+            {
+              "id": "pa-05",
+              "name": "budget_amount_bdt",
+              "type": "string",
+              "value": "={{ $json.output.budget_amount_bdt ?? '' }}"
+            },
+            {
+              "id": "pa-06",
+              "name": "timeline_months",
+              "type": "number",
+              "value": "={{ $json.output.timeline_months ?? 99 }}"
+            },
+            {
+              "id": "pa-07",
+              "name": "preferred_area",
+              "type": "string",
+              "value": "={{ $json.output.preferred_area ?? '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5fea5345-becc-4f00-91c6-93e390c09cb6",
+      "name": "Parse Agent Output",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1e2c3d4-0008-4a1b-9c1d-000000000011",
+              "leftValue": "={{ $json.qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c1e2c3d4-0008-4a1b-9c1d-000000000012",
+              "leftValue": "={{ $json.timeline_months }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "33203c53-1f1f-451b-9b50-1c1bd04335f7",
+      "name": "Is Lead Qualified?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_CALENDAR_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_CALENDAR_ID"
+        },
+        "start": "={{ $now.plus({days: 1}).set({hour: 11, minute: 0}).toISO() }}",
+        "end": "={{ $now.plus({days: 1}).set({hour: 11, minute: 30}).toISO() }}",
+        "additionalFields": {
+          "description": "=Qualified lead from Facebook Messenger.\nBudget: {{ $json.budget_amount_bdt }}\nTimeline: {{ $json.timeline_months }} month(s)\nPreferred area: {{ $json.preferred_area }}\nMessenger PSID: {{ $json.sender_id }}",
+          "summary": "=Property Viewing / Consultation - Messenger lead {{ $json.sender_id }}"
+        }
+      },
+      "id": "7363c33b-825a-47b9-9923-28768689707e",
+      "name": "Book Google Calendar",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1312,
+        400
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "REPLACE_ME",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1e2c3d4-0012-4a1b-9c1d-000000000017",
+              "name": "lead_tag",
+              "value": "nurture",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ee55246c-0273-441d-b16b-967defa12af2",
+      "name": "Tag Lead: Nurture",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1168,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "nvidia/nemotron-3.5-lightning-30b-a3b"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "maxTokens": 4096,
+          "temperature": 0.2,
+          "timeout": 60000,
+          "maxRetries": 2
+        }
+      },
+      "id": "ca3a675c-41bd-45ee-9204-c969c400feeb",
+      "name": "Nemotron 3.5 Lightning",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        656
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "REPLACE_ME",
+          "name": "OpenAI-compatible API (Nemotron)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ 'messenger_' + $('Parse Messenger Event').item.json.sender_id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.6,
+      "position": [
+        544,
+        704
+      ],
+      "id": "172b5d13-59b4-46a9-af70-2d7f65dfd3a7",
+      "name": "Redis Chat Memory",
+      "credentials": {
+        "redis": {
+          "id": "REPLACE_ME",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turn a Messenger webhook POST into one item per real user text message.\n// Skips echoes (page's own messages), delivery/read receipts, reactions and attachment-only messages.\nconst out = [];\nfor (const item of $input.all()) {\n  const body = item.json.body || {};\n  if (body.object !== 'page') continue;\n  for (const entry of body.entry || []) {\n    for (const ev of entry.messaging || []) {\n      if (!ev.sender || !ev.sender.id) continue;\n      let text = '';\n      let mid = null;\n      if (ev.message) {\n        if (ev.message.is_echo) continue;\n        text = (ev.message.text || '').trim();\n        mid = ev.message.mid || null;\n      } else if (ev.postback) {\n        text = (ev.postback.title || ev.postback.payload || '').trim();\n        mid = ev.postback.mid || null;\n      } else {\n        continue; // delivery, read, reaction, optin, etc.\n      }\n      if (!text) continue;\n      out.push({ json: {\n        sender_id: String(ev.sender.id),\n        page_id: String((ev.recipient && ev.recipient.id) || entry.id || ''),\n        lead_message: text,\n        message_id: mid,\n        timestamp: ev.timestamp || null,\n      }});\n    }\n  }\n}\nreturn out;"
+      },
+      "id": "e6ce3465-6664-4034-8c4f-ab90c4451c16",
+      "name": "Parse Messenger Event",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "BROKER_EMAIL_PLACEHOLDER",
+        "subject": "=🔥 Qualified Messenger lead - {{ $('Parse Agent Output').item.json.preferred_area }} / {{ $('Parse Agent Output').item.json.budget_amount_bdt }}",
+        "emailType": "text",
+        "message": "=Qualified lead from Facebook Messenger\n\nMessenger PSID: {{ $('Parse Agent Output').item.json.sender_id }}\nBudget: {{ $('Parse Agent Output').item.json.budget_amount_bdt }}\nTimeline: {{ $('Parse Agent Output').item.json.timeline_months }} month(s)\nArea: {{ $('Parse Agent Output').item.json.preferred_area }}\nLast bot reply: {{ $('Parse Agent Output').item.json.reply }}\n\nCalendar event booked for tomorrow 11:00 AM.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6ca4eeac-4879-4065-b948-790dc42e008b",
+      "name": "Notify Broker (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1536,
+        320
+      ],
+      "webhookId": "f190f29f-a1bd-47c6-be48-b81df3b69c1b",
+      "onError": "continueRegularOutput",
+      "notes": "Set broker email in Send To and pick the Gmail credential, then enable.",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_ME",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "BROKER_TELEGRAM_CHAT_ID",
+        "text": "=🔥 Qualified Messenger lead!\nPSID: {{ $('Parse Agent Output').item.json.sender_id }}\nBudget: {{ $('Parse Agent Output').item.json.budget_amount_bdt }}\nTimeline: {{ $('Parse Agent Output').item.json.timeline_months }} month(s)\nArea: {{ $('Parse Agent Output').item.json.preferred_area }}\nCalendar event booked for tomorrow 11:00 AM.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "2babef68-c197-4af5-a765-6f5bf82dea2a",
+      "name": "Notify Broker (Telegram)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1536,
+        480
+      ],
+      "webhookId": "1fd7b2b6-e1d6-4cdb-b329-42ac3190f7dc",
+      "onError": "continueRegularOutput",
+      "notes": "Set the broker's Telegram chat ID (broker must /start the bot first), then enable.",
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb-01",
+              "name": "sender_id",
+              "type": "string",
+              "value": "={{ $('Parse Messenger Event').item.json.sender_id }}"
+            },
+            {
+              "id": "fb-02",
+              "name": "reply",
+              "type": "string",
+              "value": "Sorry, ektu technical issue hocche 🙏 Ekta minute por abar message korben please?"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1c45f309-c616-4816-88b7-8948a5cf1ffa",
+      "name": "Fallback Reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        704,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.message_id || ($json.sender_id + '_' + $json.timestamp) }}",
+        "options": {
+          "historySize": 10000
+        }
+      },
+      "id": "2b936ef3-05c5-4128-9a07-439f659651ec",
+      "name": "Skip Repeated Deliveries",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        224,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v26.0/me/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ recipient: { id: $json.sender_id }, sender_action: 'typing_on' }) }}",
+        "options": {
+          "timeout": 5000
+        }
+      },
+      "id": "e97c0d26-98db-4b50-a58d-0108671e8319",
+      "name": "Typing Indicator",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        544,
+        96
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "REPLACE_ME",
+          "name": "Facebook Page Access Token (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.sender_id }}",
+        "options": {
+          "historySize": 10000
+        }
+      },
+      "id": "ef644361-e122-4e2f-b939-8205d7b80ad8",
+      "name": "Book Once Per Lead",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Facebook Page id: YOUR_PAGE_ID\nNever paste tokens in sticky notes.",
+        "height": 80,
+        "width": 256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        208
+      ],
+      "id": "0e5aaaeb-5b81-4567-aae7-db7fd88d2837",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "meta": {}
+}
